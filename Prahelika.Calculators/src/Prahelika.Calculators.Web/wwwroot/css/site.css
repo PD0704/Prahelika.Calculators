@@ -29,3 +29,36 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* ---- Basic calculator keypad (CSS grid) ---- */
+
+/* Four equal columns; rows are added automatically as the keys run out of room. */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-width: 22rem;
+}
+
+    .keypad .btn {
+        min-height: 3.5rem; /* a comfortable thumb target */
+        font-size: 1.25rem;
+    }
+
+/* The zero key is two columns wide, like on a phone. */
+.keypad-zero {
+    grid-column: span 2;
+}
+
+/* The two number boxes act as the calculator display. */
+.calc-display {
+    text-align: end;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+    /* The box the keypad is typing into. */
+    .calc-display.keypad-active {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+    }
