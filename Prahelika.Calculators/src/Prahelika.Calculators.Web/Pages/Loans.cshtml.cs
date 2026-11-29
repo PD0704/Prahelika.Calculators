@@ -126,7 +126,7 @@ public class LoansModel(ILoanPlanner planner) : CalculatorPageModel
 
         LoanComparison comparison = result.Value!;
         var view = new ResultView();
-
+        view.IsMoney = true;   // the table is amounts of money, so the page offers digit grouping
         view.Details.Add(new("Cheaper loan", comparison.Cheaper switch
         {
             LoanChoice.First => "First loan",

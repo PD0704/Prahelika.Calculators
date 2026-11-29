@@ -1106,4 +1106,89 @@ public class WebPageTests(WebApplicationFactory<Program> factory) : IClassFixtur
         Assert.DoesNotContain("insertAdjacentHTML", js);
     }
     #endregion
+
+    // ---- Copy button and digit grouping ----
+
+    [Fact]
+    public async Task Every_Result_Has_A_Copy_Button()
+    {
+        string html = await PostFormAsync("/Basic", new() { ["Operation"] = "Divide", ["A"] = "7", ["B"] = "2" });
+
+        Assert.Contains("id=\"result-tools\"", html);
+        Assert.Contains("id=\"copy-result\"", html);
+        Assert.Contains("id=\"copy-status\"", html);
+    }
+
+    [Fact]
+    public async Task A_Plain_Result_Has_No_Digit_Grouping_Choice()
+    {
+        string html = await PostFormAsync("/Basic", new() { ["Operation"] = "Divide", ["A"] = "7", ["B"] = "2" });
+
+        Assert.Contains("data-money=\"false\"", html);
+        Assert.DoesNotContain("data-money=\"true\"", html);
+        Assert.DoesNotContain("id=\"grouping-select\"", html);
+    }
+
+    [Fact]
+    public async Task A_Money_Result_Offers_Three_Digit_Groupings()
+    {
+        string html = await PostFormAsync("/Finance?calculation=Emi",
+            new() { ["Calculation"] = "Emi", ["Amount"] = "100000", ["Rate"] = "12", ["Months"] = "12" });
+
+        Assert.Contains("data-money=\"true\"", html);
+        Assert.Contains("id=\"grouping-select\"", html);
+        Assert.Contains("value=\"indian\"", html);
+        Assert.Contains("value=\"international\"", html);
+        Assert.Contains("value=\"none\"", html);
+    }
+
+    [Fact]
+    public async Task The_Loan_Comparison_Table_Is_Marked_As_Money_Too()
+    {
+        string html = await PostFormAsync("/Loans?tool=Compare", new()
+        {
+            ["Amount"] = "500000",
+            ["Rate"] = "10",
+            ["Months"] = "60",
+            ["Fee"] = "5000",
+            ["SecondAmount"] = "500000",
+            ["SecondRate"] = "10.5",
+            ["SecondMonths"] = "60"
+        });
+
+        Assert.DoesNotContain("alert-danger", html);
+        Assert.Contains("data-money=\"true\"", html);
+    }
+
+    [Fact]
+    public async Task Without_A_Result_There_Is_Nothing_To_Copy()
+    {
+        string opened = await _client.GetStringAsync("/Basic");
+        string error = await PostFormAsync("/Basic", new() { ["Operation"] = "Divide", ["A"] = "10", ["B"] = "0" });
+
+        Assert.DoesNotContain("copy-result", opened);
+        Assert.DoesNotContain("copy-result", error);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllPages))]
+    public async Task Every_Page_Loads_The_Result_Tools_Script(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        Assert.Matches("<script src=\"[^\"]*result-tools[^\"]*\"", html);
+    }
+
+    [Fact]
+    public async Task The_Result_Tools_Script_Is_Served_And_Never_Writes_Html()
+    {
+        var response = await _client.GetAsync("/js/result-tools.js");
+
+        response.EnsureSuccessStatusCode();
+        string js = await response.Content.ReadAsStringAsync();
+        Assert.Contains("clipboard", js);
+        Assert.Contains("localStorage", js);
+        Assert.DoesNotContain("innerHTML", js);
+        Assert.DoesNotContain("insertAdjacentHTML", js);
+    }
 }
