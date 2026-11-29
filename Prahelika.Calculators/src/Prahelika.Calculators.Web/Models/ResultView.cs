@@ -13,6 +13,9 @@ public sealed class ResultView
     /// <summary>Set when the result is a single value, such as 5.</summary>
     public string? Summary { get; private set; }
 
+    /// <summary>True when the values are amounts of money, so the page offers digit grouping.</summary>
+    public bool IsMoney { get; set; }
+
     /// <summary>Label and value rows, used when the result is a record (EMI summary, SIP result, ...).</summary>
     public List<KeyValuePair<string, string>> Details { get; } = new();
 
@@ -22,7 +25,7 @@ public sealed class ResultView
 
     public static ResultView From(object? value, bool money)
     {
-        var view = new ResultView();
+        var view = new ResultView { IsMoney = money };
 
         switch (value)
         {
