@@ -1191,4 +1191,92 @@ public class WebPageTests(WebApplicationFactory<Program> factory) : IClassFixtur
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotContain("insertAdjacentHTML", js);
     }
+
+    // ---- Phone-style keypad on the Basic page ----
+
+    [Fact]
+    public async Task The_Basic_Page_Has_A_Hidden_Keypad_With_All_Nineteen_Keys()
+    {
+        string html = await _client.GetStringAsync("/Basic");
+
+        Assert.Matches("id=\"keypad\"[^>]*\\bhidden", html);   // revealed by JavaScript only
+
+        string[] keys =
+        {
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".",
+            "clear", "backspace", "negate", "divide", "multiply", "subtract", "add", "equals"
+        };
+        foreach (string key in keys)
+        {
+            Assert.Contains($"data-key=\"{key}\"", html);
+        }
+    }
+
+    [Fact]
+    public async Task Every_Keypad_Key_Is_A_Plain_Button_That_Cannot_Submit_The_Form()
+    {
+        string html = await _client.GetStringAsync("/Basic");
+
+        var buttons = System.Text.RegularExpressions.Regex.Matches(html, "<button[^>]*data-key=[^>]*>");
+
+        Assert.Equal(19, buttons.Count);
+        foreach (System.Text.RegularExpressions.Match button in buttons)
+        {
+            Assert.Contains("type=\"button\"", button.Value);
+        }
+    }
+
+    [Fact]
+    public async Task The_Basic_Form_Still_Works_Without_The_Keypad()
+    {
+        string html = await _client.GetStringAsync("/Basic");
+
+        Assert.Contains("id=\"basic-form\"", html);
+        Assert.Contains("id=\"calculate\"", html);
+        Assert.Contains("name=\"A\"", html);
+        Assert.Contains("name=\"B\"", html);
+        Assert.Contains("name=\"Operation\"", html);
+    }
+
+    [Theory]
+    [InlineData("/Finance")]
+    [InlineData("/Statistics")]
+    [InlineData("/Scientific")]
+    public async Task Only_The_Basic_Page_Has_A_Keypad(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        Assert.DoesNotContain("id=\"keypad\"", html);
+        Assert.DoesNotMatch("<script src=\"[^\"]*basic-keypad[^\"]*\"", html);
+    }
+
+    [Fact]
+    public async Task The_Basic_Page_Loads_The_Keypad_Script()
+    {
+        string html = await _client.GetStringAsync("/Basic");
+
+        Assert.Matches("<script src=\"[^\"]*basic-keypad[^\"]*\"", html);
+    }
+
+    [Fact]
+    public async Task The_Keypad_Script_Is_Served_And_Never_Writes_Html()
+    {
+        var response = await _client.GetAsync("/js/basic-keypad.js");
+
+        response.EnsureSuccessStatusCode();
+        string js = await response.Content.ReadAsStringAsync();
+        Assert.Contains("requestSubmit", js);
+        Assert.DoesNotContain("innerHTML", js);
+        Assert.DoesNotContain("insertAdjacentHTML", js);
+    }
+
+    [Fact]
+    public async Task The_Stylesheet_Lays_The_Keypad_Out_As_A_Grid()
+    {
+        string css = await _client.GetStringAsync("/css/site.css");
+
+        Assert.Contains(".keypad", css);
+        Assert.Contains("grid-template-columns", css);
+        Assert.Contains("grid-column", css);   // the wide zero key
+    }
 }
