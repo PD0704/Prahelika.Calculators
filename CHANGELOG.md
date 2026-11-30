@@ -7,11 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
+Website improvements only. The library and the API are unchanged, so there is nothing to change in your code.
+
 ### Added
 - A **dark mode** that follows your device setting, with a **Theme** button in the menu to choose Auto, Light or Dark. The loan charts follow it too.
 - A **History** panel on the website that remembers your last 20 results in your browser, with a **Clear history** button.
 - A **Copy** button on every result, and a **Digits** choice on amounts: Indian (1,00,000), international (100,000) or none.
-- The Basic calculator has a phone-style keypad (4×5 grid) alongside the number boxes.
+
+### Changed
+- The Basic calculator has a phone-style keypad (4 by 5 grid) alongside the number boxes.
 - Accessibility and mobile improvements: a skip link, the current page marked in the menu, focus moving to the result, a readable result heading in dark mode, larger touch targets, and no chart animation for people who prefer reduced motion.
 
 ## [1.3.0] - 2026-11-28
@@ -110,7 +116,8 @@ First stable release. It includes everything from the 0.x releases: the Basic, S
 - Branch protection on `main`: pull requests and a passing CI check are required.
 - NuGet package metadata and package README. Placeholder package `0.0.1-alpha` published to reserve the package ID.
 
-[Unreleased]: https://github.com/PD0704/Prahelika.Calculators/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/PD0704/Prahelika.Calculators/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/PD0704/Prahelika.Calculators/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/PD0704/Prahelika.Calculators/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/PD0704/Prahelika.Calculators/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/PD0704/Prahelika.Calculators/compare/v1.0.0...v1.1.0
