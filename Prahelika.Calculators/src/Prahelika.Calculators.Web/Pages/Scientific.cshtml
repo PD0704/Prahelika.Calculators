@@ -23,8 +23,8 @@
         <input asp-for="Y" type="number" step="any" class="form-control" />
         <div class="form-text">Only for power, nth root (whole number) and log in base Y.</div>
     </div>
-    <div class="col-12">
-        <span class="form-label d-block">
+    <div class="col-12" role="group" aria-labelledby="unit-label">
+        <span id="unit-label" class="form-label d-block">
             Angle unit <small class="text-muted">(used by sin, cos, tan and their inverses)</small>
         </span>
         @foreach (var unit in Enum.GetValues<AngleUnit>())

@@ -1,4 +1,10 @@
-﻿<!DOCTYPE html>
+﻿@{
+    string currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    Func<string, string> current = page => currentPage == page ? "page" : "false";
+    Func<string, string> active = page => currentPage == page ? "active" : "";
+    bool moreIsCurrent = new[] { "/Statistics", "/Units", "/Dates", "/Programmer" }.Contains(currentPage);
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,8 +18,9 @@
     <link rel="stylesheet" href="~/Prahelika.Calculators.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="visually-hidden-focusable d-inline-block p-2" href="#main">Skip to main content</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm bg-body border-bottom box-shadow mb-3">
+        <nav aria-label="Main" class="navbar navbar-expand-sm navbar-toggleable-sm bg-body border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index">Prahelika - Calculators</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
@@ -23,31 +30,31 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Index">Home</a>
+                            <a class="nav-link @active("/Index")" aria-current="@current("/Index")" asp-area="" asp-page="/Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Basic">Basic</a>
+                            <a class="nav-link @active("/Basic")" aria-current="@current("/Basic")" asp-area="" asp-page="/Basic">Basic</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Scientific">Scientific</a>
+                            <a class="nav-link @active("/Scientific")" aria-current="@current("/Scientific")" asp-area="" asp-page="/Scientific">Scientific</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Finance">Finance</a>
+                            <a class="nav-link @active("/Finance")" aria-current="@current("/Finance")" asp-area="" asp-page="/Finance">Finance</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/India">India</a>
+                            <a class="nav-link @active("/India")" aria-current="@current("/India")" asp-area="" asp-page="/India">India</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Loans">Loans</a>
+                            <a class="nav-link @active("/Loans")" aria-current="@current("/Loans")" asp-area="" asp-page="/Loans">Loans</a>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button"
+                            <a class="nav-link dropdown-toggle @(moreIsCurrent ? "active" : "")" href="#" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">More</a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-area="" asp-page="/Statistics">Statistics</a></li>
-                                <li><a class="dropdown-item" asp-area="" asp-page="/Units">Units</a></li>
-                                <li><a class="dropdown-item" asp-area="" asp-page="/Dates">Dates</a></li>
-                                <li><a class="dropdown-item" asp-area="" asp-page="/Programmer">Programmer</a></li>
+                                <li><a class="dropdown-item @active("/Statistics")" aria-current="@current("/Statistics")" asp-area="" asp-page="/Statistics">Statistics</a></li>
+                                <li><a class="dropdown-item @active("/Units")" aria-current="@current("/Units")" asp-area="" asp-page="/Units">Units</a></li>
+                                <li><a class="dropdown-item @active("/Dates")" aria-current="@current("/Dates")" asp-area="" asp-page="/Dates">Dates</a></li>
+                                <li><a class="dropdown-item @active("/Programmer")" aria-current="@current("/Programmer")" asp-area="" asp-page="/Programmer">Programmer</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -61,7 +68,7 @@
         </nav>
     </header>
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" id="main" tabindex="-1" class="pb-3">
             @RenderBody()
         </main>
     </div>

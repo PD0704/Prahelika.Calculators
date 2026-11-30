@@ -12,6 +12,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - A **History** panel on the website that remembers your last 20 results in your browser, with a **Clear history** button.
 - A **Copy** button on every result, and a **Digits** choice on amounts: Indian (1,00,000), international (100,000) or none.
 - The Basic calculator has a phone-style keypad (4×5 grid) alongside the number boxes.
+- Accessibility and mobile improvements: a skip link, the current page marked in the menu, focus moving to the result, a readable result heading in dark mode, larger touch targets, and no chart animation for people who prefer reduced motion.
 
 ## [1.3.0] - 2026-11-28
 

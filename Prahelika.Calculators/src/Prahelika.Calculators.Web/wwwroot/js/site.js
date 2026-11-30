@@ -1,4 +1,9 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿// After calculating, bring the result (or the error) into view and put keyboard and screen-reader focus on it.
+(function () {
+    "use strict";
 
-// Write your JavaScript code.
+    var target = document.getElementById("result-card") || document.querySelector(".alert-danger[role='alert']");
+    if (target) {
+        target.focus();   // scrolls it into view too; it has tabindex="-1" so a script may focus it
+    }
+})();

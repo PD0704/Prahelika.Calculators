@@ -36,6 +36,8 @@
         return {
             responsive: true,
             maintainAspectRatio: false,
+            // People who ask their device for less motion get charts that appear without animating.
+            animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : undefined,
             color: theme.text,
             interaction: { mode: "index", intersect: false },
             scales: {

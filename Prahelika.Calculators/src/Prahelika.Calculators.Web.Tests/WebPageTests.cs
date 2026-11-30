@@ -1107,8 +1107,7 @@ public class WebPageTests(WebApplicationFactory<Program> factory) : IClassFixtur
     }
     #endregion
 
-    // ---- Copy button and digit grouping ----
-
+    #region Copy button and digit grouping
     [Fact]
     public async Task Every_Result_Has_A_Copy_Button()
     {
@@ -1191,9 +1190,9 @@ public class WebPageTests(WebApplicationFactory<Program> factory) : IClassFixtur
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotContain("insertAdjacentHTML", js);
     }
+    #endregion
 
-    // ---- Phone-style keypad on the Basic page ----
-
+    #region Phone-style keypad on the Basic page
     [Fact]
     public async Task The_Basic_Page_Has_A_Hidden_Keypad_With_All_Nineteen_Keys()
     {
@@ -1279,4 +1278,160 @@ public class WebPageTests(WebApplicationFactory<Program> factory) : IClassFixtur
         Assert.Contains("grid-template-columns", css);
         Assert.Contains("grid-column", css);   // the wide zero key
     }
+    #endregion
+
+    #region Accessibility and mobile
+    [Theory]
+    [MemberData(nameof(AllPages))]
+    public async Task Every_Page_Has_A_Skip_Link_To_The_Main_Content(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        Assert.Matches("<a [^>]*href=\"#main\"[^>]*>Skip to main content</a>", html);
+        Assert.Matches("<main [^>]*id=\"main\"", html);
+        Assert.Matches("<nav [^>]*aria-label=\"Main\"", html);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllPages))]
+    public async Task The_Viewport_Allows_Zooming(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        Assert.Contains("width=device-width, initial-scale=1.0", html);
+        Assert.DoesNotContain("user-scalable", html);
+        Assert.DoesNotContain("maximum-scale", html);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllPages))]
+    public async Task No_Page_Repeats_An_Element_Id(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        var repeated = System.Text.RegularExpressions.Regex.Matches(html, "\\sid=\"([^\"]+)\"")
+            .Select(match => match.Groups[1].Value)
+            .GroupBy(id => id)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToList();
+
+        Assert.Empty(repeated);
+    }
+
+    [Theory]
+    [InlineData("/Basic")]
+    [InlineData("/Scientific")]
+    [InlineData("/Finance")]
+    [InlineData("/India")]
+    [InlineData("/Loans")]
+    [InlineData("/Statistics")]
+    [InlineData("/Units")]
+    [InlineData("/Dates")]
+    [InlineData("/Programmer")]
+    public async Task Every_Form_Control_Has_A_Label(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        foreach (System.Text.RegularExpressions.Match control in
+                 System.Text.RegularExpressions.Regex.Matches(html, "<(input|select|textarea)\\b[^>]*>"))
+        {
+            string tag = control.Value;
+            if (tag.Contains("type=\"hidden\"") || tag.Contains("aria-label="))
+            {
+                continue;
+            }
+
+            var id = System.Text.RegularExpressions.Regex.Match(tag, "\\sid=\"([^\"]+)\"");
+            Assert.True(id.Success, $"A control has no id and no aria-label: {tag}");
+            Assert.Matches($"<label[^>]*\\sfor=\"{System.Text.RegularExpressions.Regex.Escape(id.Groups[1].Value)}\"", html);
+        }
+    }
+
+    [Fact]
+    public async Task The_Menu_Marks_The_Current_Page()
+    {
+        string basic = await _client.GetStringAsync("/Basic");
+        string statistics = await _client.GetStringAsync("/Statistics");
+        string home = await _client.GetStringAsync("/");
+
+        Assert.Matches("<a [^>]*aria-current=\"page\"[^>]*>Basic</a>", basic);
+        Assert.DoesNotMatch("<a [^>]*aria-current=\"page\"[^>]*>Home</a>", basic);
+        Assert.Matches("<a [^>]*aria-current=\"page\"[^>]*>Statistics</a>", statistics);   // inside the More menu
+        Assert.Matches("<a [^>]*aria-current=\"page\"[^>]*>Home</a>", home);
+    }
+
+    [Fact]
+    public async Task A_Result_And_An_Error_Can_Take_Focus()
+    {
+        string result = await PostFormAsync("/Basic", new() { ["Operation"] = "Divide", ["A"] = "7", ["B"] = "2" });
+        string error = await PostFormAsync("/Basic", new() { ["Operation"] = "Divide", ["A"] = "10", ["B"] = "0" });
+
+        Assert.Matches("id=\"result-card\"[^>]*tabindex=\"-1\"", result);
+        Assert.Matches("role=\"alert\"[^>]*tabindex=\"-1\"", error);
+    }
+
+    [Fact]
+    public async Task The_Site_Script_Moves_Focus_To_The_Result()
+    {
+        string js = await _client.GetStringAsync("/js/site.js");
+
+        Assert.Contains("result-card", js);
+        Assert.Contains("focus()", js);
+    }
+
+    [Fact]
+    public async Task The_Result_Heading_Uses_A_Colour_That_Passes_Contrast_In_Both_Themes()
+    {
+        string html = await PostFormAsync("/Basic", new() { ["Operation"] = "Divide", ["A"] = "7", ["B"] = "2" });
+
+        Assert.Contains("text-success-emphasis", html);
+        Assert.DoesNotMatch("\\btext-success(?![-\\w])", html);   // plain text-success is too dark on the dark theme
+    }
+
+    [Fact]
+    public async Task A_Result_Table_Has_Header_Scopes_And_A_Keyboard_Reachable_Region()
+    {
+        string html = await PostFormAsync("/Loans?tool=Compare", new()
+        {
+            ["Amount"] = "500000",
+            ["Rate"] = "10",
+            ["Months"] = "60",
+            ["Fee"] = "5000",
+            ["SecondAmount"] = "500000",
+            ["SecondRate"] = "10.5",
+            ["SecondMonths"] = "60"
+        });
+
+        Assert.DoesNotContain("alert-danger", html);
+        Assert.Contains("<th scope=\"col\"", html);
+        Assert.Matches("<div class=\"table-responsive\"[^>]*role=\"region\"[^>]*tabindex=\"0\"", html);
+    }
+
+    [Fact]
+    public async Task The_Angle_Unit_Radios_Are_A_Named_Group()
+    {
+        string html = await _client.GetStringAsync("/Scientific");
+
+        Assert.Matches("role=\"group\"[^>]*aria-labelledby=\"unit-label\"", html);
+        Assert.Contains("id=\"unit-label\"", html);
+    }
+
+    [Fact]
+    public async Task The_Stylesheet_Has_Touch_Targets_And_Wraps_Long_Values()
+    {
+        string css = await _client.GetStringAsync("/css/site.css");
+
+        Assert.Contains("pointer: coarse", css);
+        Assert.Contains("overflow-wrap", css);
+    }
+
+    [Fact]
+    public async Task The_Charts_Do_Not_Animate_For_People_Who_Prefer_Reduced_Motion()
+    {
+        string js = await _client.GetStringAsync("/js/loan-chart.js");
+
+        Assert.Contains("prefers-reduced-motion", js);
+    }
+    #endregion
 }
