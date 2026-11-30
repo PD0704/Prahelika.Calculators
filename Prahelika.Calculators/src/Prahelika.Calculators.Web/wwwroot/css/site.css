@@ -62,3 +62,28 @@ body {
         border-color: var(--bs-primary);
         box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
     }
+
+/* ---- Accessibility and touch ---- */
+
+/* Fingers are bigger than mouse pointers: on touch screens, small buttons and menu links get a ~44px target. */
+@media (pointer: coarse) {
+    .btn-sm,
+    .form-select-sm {
+        min-height: 2.75rem;
+    }
+
+    .nav-link,
+    .dropdown-item {
+        padding-block: 0.75rem;
+    }
+}
+
+/* A 64-bit binary number is 64 characters with no spaces: let it wrap instead of running off a phone screen. */
+dd {
+    overflow-wrap: anywhere;
+}
+
+/* The skip link moves focus here; the whole page is not an interactive control, so no ring. */
+main:focus {
+    outline: none;
+}
