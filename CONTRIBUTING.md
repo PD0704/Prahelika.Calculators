@@ -19,6 +19,22 @@ dotnet build Prahelika.Calculators/Prahelika.Calculators.slnx
 dotnet test Prahelika.Calculators/Prahelika.Calculators.slnx
 ```
 
+The browser tests (`Prahelika.Calculators.Web.BrowserTests`) drive a real Chromium with Playwright. After the first build, install the browser once.
+
+On Windows PowerShell:
+
+```
+powershell -ExecutionPolicy Bypass -File Prahelika.Calculators\src\Prahelika.Calculators.Web.BrowserTests\bin\Debug\net10.0\playwright.ps1 install chromium
+```
+
+On PowerShell 7 (Windows, macOS or Linux):
+
+```
+pwsh Prahelika.Calculators/src/Prahelika.Calculators.Web.BrowserTests/bin/Debug/net10.0/playwright.ps1 install chromium
+```
+
+Until then those tests fail with a message that says so. The other test projects don't need it.
+
 All tests should pass before you change anything.
 
 ## Making a change
