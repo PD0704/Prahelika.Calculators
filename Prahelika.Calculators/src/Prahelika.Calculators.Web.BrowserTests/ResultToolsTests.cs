@@ -17,6 +17,9 @@ public class ResultToolsTests(SiteFixture site) : BrowserTest(site)
         await page.Locator("#Rate").FillAsync("12");
         await page.Locator("#Months").FillAsync("12");
         await page.GetByRole(AriaRole.Button, new() { Name = "Calculate", Exact = true }).ClickAsync();
+
+        // result-tools.js shows these first, then attaches its listeners. Wait for it, so tests never outrun the script.
+        await Expect(page.Locator("#result-tools")).ToBeVisibleAsync();
     }
 
     [Fact]
