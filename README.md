@@ -72,11 +72,11 @@ dotnet test Prahelika.Calculators/Prahelika.Calculators.slnx
 
 ## API example
 
-```
 GET /api/scientific/sin?angle=90&unit=degrees
-```
 
 The response contains the result and the unit that was used. Errors use the standard problem-details format (RFC 9457), with an extra `code` field.
+
+The API limits each client to 60 requests per minute (`429` with a `Retry-After` header above that), and `GET /health` answers `Healthy` for uptime checks.   <-- new line
 
 ## Roadmap
 
@@ -88,8 +88,11 @@ The response contains the result and the unit that was used. Errors use the stan
 - [x] Live demo
 - [x] Version 1.0.0
 - [x] India finance: FD, RD, PPF, GST split into CGST and SGST, and an income-tax estimate
-- [ ] Loan tools: prepayment, comparing loans, and a repayment chart
-- [ ] More calculators (ideas: statistics, unit converter, date and time, programmer)
+- [x] Loan tools: prepayment, comparing loans, and a repayment chart
+- [x] More calculators: statistics, unit converter, dates and programmer
+- [x] Dark mode, calculation history, copy button and an on-screen keypad
+- [x] Accessibility and browser tests
+- [x] API hardening: health check, rate limiting and request logging
 
 ## Contributing
 
