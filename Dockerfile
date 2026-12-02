@@ -1,5 +1,5 @@
 # Stage 1: build the web project with the full .NET SDK
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /source
 COPY Prahelika.Calculators/ Prahelika.Calculators/
 RUN dotnet publish Prahelika.Calculators/src/Prahelika.Calculators.Web/Prahelika.Calculators.Web.csproj --configuration Release --output /app
