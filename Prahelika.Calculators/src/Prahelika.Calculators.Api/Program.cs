@@ -1,11 +1,12 @@
-using System.Text.Json.Serialization;
+using Prahelika.Calculators.Api;
 using Prahelika.Calculators.Api.Endpoints;
 using Prahelika.Calculators.Core.Basic;
-using Prahelika.Calculators.Core.Finance;
 using Prahelika.Calculators.Core.Dates;
+using Prahelika.Calculators.Core.Finance;
 using Prahelika.Calculators.Core.Programmer;
 using Prahelika.Calculators.Core.Statistics;
 using Prahelika.Calculators.Core.Units;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,9 +36,10 @@ builder.Services.AddSingleton<IUnitConverter, UnitConverter>();                 
 builder.Services.AddSingleton<IDateCalculator, DateCalculator>();                 // dependency injection
 builder.Services.AddSingleton<IProgrammerCalculator, ProgrammerCalculator>();     // dependency injection
 builder.Services.AddSingleton(TimeProvider.System);                               // the clock: tests replace it with a fixed one
+builder.Services.AddApiHardening(builder.Configuration);   // health check, forwarded headers, logging, rate limiting
 
 var app = builder.Build();
-
+app.UseApiHardening();
 app.UseExceptionHandler();      // an unexpected crash becomes a 500 problem response, not a stack trace
 app.UseStatusCodePages();       // empty error responses (400, 404, 405) become problem responses
 
@@ -48,7 +50,7 @@ app.UseSwaggerUI(options =>
 });
 
 app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
-
+app.MapHealthChecks("/health").ExcludeFromDescription();   // for Render and uptime checks
 app.MapBasicEndpoints();
 app.MapScientificEndpoints();
 app.MapFinanceEndpoints();
