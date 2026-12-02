@@ -1,0 +1,19 @@
+# Codecov settings. The coverage files already contain only the library (see coverlet.runsettings).
+coverage:
+  status:
+    project:
+      default:
+        target: auto        # compare with the previous commit
+        threshold: 1%       # a drop of up to 1% is not a failure
+    patch:
+      default:
+        target: auto
+        threshold: 5%
+
+comment:
+  layout: "condensed_header, diff, files"
+
+ignore:
+  - "Prahelika.Calculators/src/Prahelika.Calculators.Web/**"
+  - "Prahelika.Calculators/src/Prahelika.Calculators.Api/**"
+  - "Prahelika.Calculators/src/*Tests/**"

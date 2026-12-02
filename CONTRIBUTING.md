@@ -76,6 +76,7 @@ Example: `fix: return an error for tan of 90 degrees`
 - Tests use xUnit, in the `Prahelika.Calculators.*.Tests` projects.
 - Use known-answer values you have checked yourself, and test the edge cases (zero, negative numbers, very large values).
 - For `double` results, compare with a tolerance, not exact equality.
+- Code coverage is measured for the library (`Prahelika.Calculators.Core`) only. The settings are in `Prahelika.Calculators/coverlet.runsettings`.
 
 ## Questions
 
