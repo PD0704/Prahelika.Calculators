@@ -14,6 +14,12 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "build(deps)"
+    ignore:
+      # We target .NET 10. The 11.x versions of the framework packages would not match it.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
     groups:
       # Minor and patch updates arrive together in one pull request. Major updates get their own.
       nuget-minor-and-patch:
@@ -48,5 +54,5 @@ updates:
       prefix: "build(deps)"
     ignore:
       # Stay on .NET 10 (the long-term support version) until we choose to move.
-      - dependency-name: "mcr.microsoft.com/dotnet/*"
+      - dependency-name: "dotnet/*"
         update-types: ["version-update:semver-major"]
