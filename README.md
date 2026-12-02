@@ -7,7 +7,7 @@
 [![NuGet](https://img.shields.io/nuget/vpre/Prahelika.Calculators)](https://www.nuget.org/packages/Prahelika.Calculators)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A tested .NET calculator library with basic, scientific and finance calculators, plus a REST API and a simple website that use it.
+A tested .NET library with basic, scientific, finance, India finance, loan, statistics, unit, date and programmer calculators, plus a REST API and a website that use it.
 
 ![Finance calculator showing a loan EMI](docs/images/finance.png)
 
@@ -24,9 +24,9 @@ Both run on a free plan, so they sleep when nobody is using them. The first visi
 | Part | What it is |
 |---|---|
 | **Core library** (NuGet: `Prahelika.Calculators`) | The calculators. Results come back as a `CalcResult<T>` object instead of exceptions for bad input. |
-| **API** (ASP.NET Core 10 Minimal API) | Every calculator as an endpoint, with Swagger documentation at `/swagger`. |
-| **Web** (Razor Pages) | A simple website for the Basic, Scientific, Finance and India finance calculators. |
-| **Tests** (xUnit) | Unit tests for the library and integration tests for the API and the web pages, run on every pull request. |
+| **API** (ASP.NET Core 10 Minimal API) | Every calculator as an endpoint, with Swagger documentation at `/swagger`, rate limiting and a health check. |
+| **Web** (Razor Pages) | A website with every calculator, dark mode, a history of your last results, copy buttons and an on-screen keypad. |
+| **Tests** (xUnit, Playwright) | Over 1,100 automated tests: unit tests for the library, integration tests for the API and pages, and real-browser tests. They run on every pull request, with code coverage for the library. |
 
 ## Calculators
 
@@ -34,6 +34,11 @@ Both run on a free plan, so they sleep when nobody is using them. The first visi
 - **Scientific:** power, roots, logarithms, trigonometry in degrees or radians, and factorial, using `double`.
 - **Finance:** simple and compound interest, loan EMI and amortisation schedule, SIP, ROI and GST, with rounding to 2 decimal places.
 - **India Finance:** Fixed Deposit (FD), Recurring Deposit (RD), Public Provident Fund (PPF), GST split into CGST and SGST, and an income-tax estimate under the new regime (FY 2026-27, surcharge not included).
+- **Loan tools:** what a prepayment saves, comparing two loans, and how much you can borrow.
+- **Statistics:** mean, median, mode, and population and sample standard deviation.
+- **Units:** length, weight, temperature, area and volume.
+- **Dates:** age in years, months and days, days between two dates, and adding or subtracting months or days.
+- **Programmer:** binary, octal, decimal and hexadecimal conversion, and AND, OR, XOR, NOT and bit shifts.
 
 ## Use the library
 
@@ -72,11 +77,13 @@ dotnet test Prahelika.Calculators/Prahelika.Calculators.slnx
 
 ## API example
 
+```
 GET /api/scientific/sin?angle=90&unit=degrees
+```
 
 The response contains the result and the unit that was used. Errors use the standard problem-details format (RFC 9457), with an extra `code` field.
 
-The API limits each client to 60 requests per minute (`429` with a `Retry-After` header above that), and `GET /health` answers `Healthy` for uptime checks.   <-- new line
+The API limits each client to 60 requests per minute (`429` with a `Retry-After` header above that), and `GET /health` answers `Healthy` for uptime checks.
 
 ## Roadmap
 

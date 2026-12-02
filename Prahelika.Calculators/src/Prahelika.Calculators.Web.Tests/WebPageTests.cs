@@ -1434,4 +1434,31 @@ public class WebPageTests(WebApplicationFactory<Program> factory) : IClassFixtur
         Assert.Contains("prefers-reduced-motion", js);
     }
     #endregion
+
+    [Theory]
+    [MemberData(nameof(AllPages))]
+    public async Task Every_Page_Has_One_Meta_Description_Of_A_Sensible_Length(string url)
+    {
+        string html = await _client.GetStringAsync(url);
+
+        var matches = Regex.Matches(html, "<meta name=\"description\" content=\"([^\"]*)\"");
+
+        var match = Assert.Single(matches);
+        // Search engines show about 50 to 160 characters.
+        Assert.InRange(match.Groups[1].Value.Length, 50, 160);
+    }
+
+    [Fact]
+    public async Task Every_Page_Has_Its_Own_Meta_Description()
+    {
+        var seen = new HashSet<string>();
+
+        foreach (string url in AllPages)
+        {
+            string html = await _client.GetStringAsync(url);
+            string description = Regex.Match(html, "<meta name=\"description\" content=\"([^\"]*)\"").Groups[1].Value;
+
+            Assert.True(seen.Add(description), $"{url} repeats a description used by another page.");
+        }
+    }
 }
