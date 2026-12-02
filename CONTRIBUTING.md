@@ -46,6 +46,8 @@ All tests should pass before you change anything.
 5. Add a line to the `[Unreleased]` section of `CHANGELOG.md` if the change is visible to people who use the library, API or website.
 6. Open a pull request against `main`.
 
+Dependabot opens a pull request every Monday for new versions of NuGet packages, GitHub Actions and Docker images. Minor and patch updates come in one grouped pull request. Review it, make sure `build-and-test` is green, and merge it like any other.
+
 `main` is protected. Changes go in through a pull request, and the **build-and-test** check must pass before merging.
 
 ## Commit messages

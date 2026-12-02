@@ -1,0 +1,52 @@
+version: 2
+
+updates:
+  # NuGet packages of every project (one folder per project), plus the local tool in dotnet-tools.json.
+  - package-ecosystem: "nuget"
+    directories:
+      - "/Prahelika.Calculators"
+      - "/Prahelika.Calculators/src/*"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      # Minor and patch updates arrive together in one pull request. Major updates get their own.
+      nuget-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # The actions used in .github/workflows (checkout, setup-dotnet, codecov, NuGet login).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Asia/Kolkata"
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # The .NET images in Dockerfile and Dockerfile.api.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Asia/Kolkata"
+    commit-message:
+      prefix: "build(deps)"
+    ignore:
+      # Stay on .NET 10 (the long-term support version) until we choose to move.
+      - dependency-name: "mcr.microsoft.com/dotnet/*"
+        update-types: ["version-update:semver-major"]
