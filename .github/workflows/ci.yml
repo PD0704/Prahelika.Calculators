@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 on:
   push:
@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -33,10 +33,19 @@ jobs:
         run: pwsh src/Prahelika.Calculators.Web.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Test with coverage
-        run: dotnet test --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+        run: dotnet test --no-build --configuration Release --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./TestResults
+
+      # Guard: the coverage files must contain only the library, or the badge would be misleading.
+      - name: Check that coverage covers only the library
+        run: |
+          files=$(find TestResults -name coverage.cobertura.xml)
+          if [ -z "$files" ]; then echo "No coverage files were produced."; exit 1; fi
+          others=$(grep -hoE '<package name="[^"]+"' $files | sort -u | grep -v 'name="Prahelika.Calculators.Core"' || true)
+          if [ -n "$others" ]; then echo "Coverage includes more than the library:"; echo "$others"; exit 1; fi
+          echo "Coverage covers only Prahelika.Calculators.Core."
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./Prahelika.Calculators/TestResults/**/coverage.cobertura.xml
