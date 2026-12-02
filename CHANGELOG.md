@@ -11,6 +11,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - API: a `GET /health` endpoint for uptime checks.
 - API: rate limiting of 60 requests per minute for each client. Above that, the API answers `429 Too Many Requests` with a `Retry-After` header.
 - API: request logging of the method, path, status and duration (never the query string).
+- Website: a short description for search engines on every page.
 
 ## [1.4.0] - 2026-11-30
 
